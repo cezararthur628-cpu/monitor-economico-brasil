@@ -1,0 +1,13 @@
+{
+  "name": "monitor-economico-brasil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel diário da economia brasileira com dados do Banco Central (SGS e Boletim Focus).",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

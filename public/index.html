@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor Econômico Brasil</title>
+<meta name="description" content="Câmbio, juros, inflação, emprego e expectativas do mercado, com dados do Banco Central do Brasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+  :root {
+    --bg: #f6f7f5; --panel: #ffffff; --fg: #18201c; --muted: #5d6862; --line: #dfe4e0;
+    --grid: #e9ece9; --axis: #c3cac5;
+    --c0: #1f6f50; --c1: #c2702b; --band: #2e8b57;
+    --ok: #237a4b; --bad: #b3362b; --warn: #a86a00;
+    --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --r: 10px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111513; --panel: #181d1a; --fg: #e8ece9; --muted: #9aa59f; --line: #2a312d;
+      --grid: #232a26; --axis: #3a433e; --c0: #5cc49a; --c1: #e7a160; --band: #5cc49a;
+      --ok: #5cc49a; --bad: #f0857a; --warn: #e6b45a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 36px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  h3 { font-size: 14px; font-weight: 600; margin: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .lede { margin: 0; max-width: 68ch; font-size: 16px; }
+  .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .val { font-size: 24px; } }
+  .tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+  .tile h3 { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .val { font-family: var(--serif); font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .good { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  .section { display: grid; gap: 14px; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  select { font: inherit; font-size: 13px; color: var(--fg); background-color: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  select:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+  .sw.band { height: 10px; opacity: .3; }
+  .chart { position: relative; min-height: 230px; }
+  .chart svg { display: block; overflow: visible; }
+  .chart text, .tick-m { font-size: 11px; fill: var(--muted); font-family: var(--font); }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 20px rgb(0 0 0 / .12); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+  .tip strong { display: block; font-weight: 400; color: var(--muted); }
+  .note { margin: 0; font-size: 12px; color: var(--muted); }
+  .err { font-size: 13px; color: var(--bad); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .foot { font-size: 12px; color: var(--muted); margin: 0; }
+  .foot a { color: inherit; }
+  .loading .val, .loading .lede b { color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap loading" id="app">
+  <header>
+    <p class="eyebrow">Economia brasileira · boletim diário</p>
+    <h1>Monitor Econômico Brasil</h1>
+    <p class="lede" id="lede">Carregando dados do Banco Central…</p>
+  </header>
+
+  <section class="tiles" aria-label="Indicadores principais">
+    <article class="tile"><h3>Dólar PTAX (venda)</h3><div class="val" id="v-dolar">—</div><div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div></article>
+    <article class="tile"><h3>Euro PTAX (venda)</h3><div class="val" id="v-euro">—</div><div class="sub"><span id="v-euro-dia">—</span> no dia</div></article>
+    <article class="tile"><h3>Selic meta (% a.a.)</h3><div class="val" id="v-selic">—</div><div class="sub">CDI: <span id="v-cdi">—</span> a.a.</div></article>
+    <article class="tile"><h3>IPCA 12 meses</h3><div class="val" id="v-ipca">—</div><div class="sub"><span id="v-ipca-ref">—</span> · mês: <span id="v-ipca-mes">—</span></div></article>
+    <article class="tile"><h3>Desemprego (PNAD)</h3><div class="val" id="v-des">—</div><div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div></article>
+    <article class="tile"><h3>Dívida bruta (% do PIB)</h3><div class="val" id="v-div">—</div><div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div></article>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Câmbio e juros</h2>
+      <select id="periodo" aria-label="Período">
+        <option value="90">Últimos 3 meses</option>
+        <option value="180" selected>Últimos 6 meses</option>
+        <option value="365">Últimos 12 meses</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Dólar e euro (R$, PTAX venda)</h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Dólar</li><li><span class="sw" style="background:var(--c1)"></span>Euro</li></ul>
+        <div class="chart" id="ch-cambio"></div></div>
+      <div class="card"><h3>Selic meta e CDI (% ao ano)</h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Selic meta</li><li><span class="sw" style="background:var(--c1)"></span>CDI</li></ul>
+        <div class="chart" id="ch-juros"></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Inflação e emprego</h2></div>
+    <div class="grid2">
+      <div class="card"><h3>IPCA acumulado em 12 meses (%)</h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>IPCA 12 meses</li><li><span class="sw band" style="background:var(--band)"></span>Intervalo da meta (1,5% a 4,5%)</li></ul>
+        <div class="chart" id="ch-ipca"></div></div>
+      <div class="card"><h3>Taxa de desocupação (%)</h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Desocupação, trimestre móvel</li></ul>
+        <div class="chart" id="ch-des"></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>O que o mercado espera (Boletim Focus)</h2></div>
+    <div class="card">
+      <p class="note">Mediana das projeções de instituições financeiras, pesquisa de <span id="focus-data">—</span>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th id="focus-a1">—</th><th id="focus-a2">—</th><th>Respondentes</th></tr></thead>
+          <tbody id="focus-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Fonte: <a href="https://www3.bcb.gov.br/sgspub/" target="_blank" rel="noopener">Banco Central do Brasil (SGS)</a> e <a href="https://www.bcb.gov.br/publicacoes/focus" target="_blank" rel="noopener">Boletim Focus</a>. Cotações até <span id="foot-data">—</span>; dados consultados em <span id="foot-gerado">—</span>. Selic e CDI repetem o último valor publicado nos dias sem nova divulgação.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
