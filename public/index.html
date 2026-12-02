@@ -37,8 +37,6 @@
   h2 { font-size: 18px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px; }
   h3 { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px; }
   .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-  .lede { margin: 0; max-width: 68ch; font-size: 16px; }
-  .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
 
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -85,13 +83,12 @@
   thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
   .foot { font-size: 12px; color: var(--muted); margin: 0; }
   .foot a { color: inherit; }
-  .loading .val, .loading .lede b { color: var(--muted); }
+  .loading .val { color: var(--muted); }
 
   /* Celular */
   @media (max-width: 600px) {
     body { font-size: 14px; }
     .wrap { gap: 26px; padding-block: max(20px, env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-bottom, 0px)); }
-    .lede { font-size: 15px; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .tile { padding: 12px; gap: 4px; }
     .tile h3 { font-size: 12px; }
@@ -111,37 +108,37 @@
   <header>
     <p class="eyebrow">Economia brasileira · boletim diário</p>
     <h1>Monitor Econômico Brasil</h1>
-    <p class="lede" id="lede">Carregando dados do Banco Central…</p>
+    <p class="err" id="erro" hidden>Não foi possível carregar os dados do Banco Central agora. Tente recarregar a página em alguns minutos.</p>
   </header>
 
   <section class="tiles" aria-label="Indicadores principais">
     <article class="tile">
-      <h3>Dólar <button type="button" class="info" aria-label="O que é o dólar PTAX?" data-titulo="Dólar PTAX" data-tip="Quanto custa 1 dólar em reais, pela média oficial do Banco Central no dia.">i</button></h3>
+      <h3>Dólar <button type="button" class="info" aria-label="O que é o dólar PTAX?" data-titulo="Dólar PTAX" data-tip="Preço oficial do dólar em reais. Mexe no preço de importados e viagens.">i</button></h3>
       <div class="val" id="v-dolar">—</div>
       <div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div>
     </article>
     <article class="tile">
-      <h3>Euro <button type="button" class="info" aria-label="O que é o euro PTAX?" data-titulo="Euro PTAX" data-tip="Quanto custa 1 euro em reais, pela média oficial do Banco Central no dia.">i</button></h3>
+      <h3>Euro <button type="button" class="info" aria-label="O que é o euro PTAX?" data-titulo="Euro PTAX" data-tip="Preço oficial do euro em reais. Pesa em viagens e compras da Europa.">i</button></h3>
       <div class="val" id="v-euro">—</div>
       <div class="sub"><span id="v-euro-dia">—</span> no dia</div>
     </article>
     <article class="tile">
-      <h3>Selic <button type="button" class="info" aria-label="O que é a Selic?" data-titulo="Selic" data-tip="Juro básico do país, definido pelo Banco Central. Quando sobe, o crédito encarece.">i</button></h3>
+      <h3>Selic <button type="button" class="info" aria-label="O que é a Selic?" data-titulo="Selic" data-tip="Juro básico do país. Base para juros de empréstimos e investimentos.">i</button></h3>
       <div class="val" id="v-selic">—</div>
-      <div class="sub">CDI: <span id="v-cdi">—</span> <button type="button" class="info" aria-label="O que é o CDI?" data-titulo="CDI" data-tip="Juro que os bancos cobram entre si. Base do rendimento de CDBs e renda fixa.">i</button></div>
+      <div class="sub">CDI: <span id="v-cdi">—</span> <button type="button" class="info" aria-label="O que é o CDI?" data-titulo="CDI" data-tip="Juro dos empréstimos entre bancos. Base do rendimento de CDBs e renda fixa.">i</button></div>
     </article>
     <article class="tile">
-      <h3>Inflação (IPCA) <button type="button" class="info" aria-label="O que é o IPCA?" data-titulo="IPCA" data-tip="Quanto os preços do dia a dia subiram nos últimos 12 meses. A meta do governo é 3%.">i</button></h3>
+      <h3>Inflação (IPCA) <button type="button" class="info" aria-label="O que é o IPCA?" data-titulo="IPCA" data-tip="Inflação oficial: quanto os preços sobem. Mede a perda do poder de compra.">i</button></h3>
       <div class="val" id="v-ipca">—</div>
       <div class="sub"><span id="v-ipca-ref">—</span> · no mês: <span id="v-ipca-mes">—</span></div>
     </article>
     <article class="tile">
-      <h3>Desemprego <button type="button" class="info" aria-label="O que é a taxa de desemprego?" data-titulo="Desemprego" data-tip="De cada 100 pessoas que querem trabalhar, quantas estão sem emprego.">i</button></h3>
+      <h3>Desemprego <button type="button" class="info" aria-label="O que é a taxa de desemprego?" data-titulo="Desemprego" data-tip="Fatia de quem quer trabalhar e não acha emprego. Mostra a força da economia.">i</button></h3>
       <div class="val" id="v-des">—</div>
       <div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div>
     </article>
     <article class="tile">
-      <h3>Dívida pública <button type="button" class="info" aria-label="O que é a dívida pública?" data-titulo="Dívida pública" data-tip="Quanto o governo deve, comparado a tudo que o país produz em um ano (PIB).">i</button></h3>
+      <h3>Dívida pública <button type="button" class="info" aria-label="O que é a dívida pública?" data-titulo="Dívida pública" data-tip="O que o governo deve, comparado ao PIB. Alta, pressiona juros e impostos.">i</button></h3>
       <div class="val" id="v-div">—</div>
       <div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div>
     </article>
@@ -157,10 +154,10 @@
       </select>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Dólar e euro (R$) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Linha subindo: real mais fraco, e importados e viagens ficam mais caros.">i</button></h3>
+      <div class="card"><h3>Dólar e euro (R$) <button type="button" class="info" aria-label="O que mostra este gráfico?" data-titulo="Câmbio" data-tip="Cotação oficial (PTAX) dia a dia. Real mais fraco encarece produtos de fora.">i</button></h3>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Dólar</li><li><span class="sw" style="background:var(--c1)"></span>Euro</li></ul>
         <div class="chart" id="ch-cambio"></div></div>
-      <div class="card"><h3>Selic e CDI (% ao ano) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="A Selic muda nas reuniões do Banco Central. O CDI anda logo abaixo dela.">i</button></h3>
+      <div class="card"><h3>Selic e CDI (% ao ano) <button type="button" class="info" aria-label="O que mostra este gráfico?" data-titulo="Juros" data-tip="Selic: juro básico do país. CDI: juro entre bancos, que rende na renda fixa.">i</button></h3>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Selic</li><li><span class="sw" style="background:var(--c1)"></span>CDI</li></ul>
         <div class="chart" id="ch-juros"></div></div>
     </div>
@@ -169,10 +166,10 @@
   <section class="section">
     <div class="section-head"><h2>Inflação e emprego</h2></div>
     <div class="grid2">
-      <div class="card"><h3>Inflação em 12 meses (%) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Faixa verde: inflação aceita pela meta (1,5% a 4,5%). Linha tracejada: o alvo de 3%.">i</button></h3>
+      <div class="card"><h3>Inflação em 12 meses (%) <button type="button" class="info" aria-label="O que mostra este gráfico?" data-titulo="Inflação" data-tip="IPCA dos últimos 12 meses. A meta do governo é 3% (de 1,5% a 4,5%).">i</button></h3>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>IPCA 12 meses</li><li><span class="sw band" style="background:var(--band)"></span>Meta (1,5% a 4,5%)</li></ul>
         <div class="chart" id="ch-ipca"></div></div>
-      <div class="card"><h3>Desemprego (%) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Média de três meses do IBGE. Linha caindo: mais gente conseguindo trabalho.">i</button></h3>
+      <div class="card"><h3>Desemprego (%) <button type="button" class="info" aria-label="O que mostra este gráfico?" data-titulo="Desemprego" data-tip="Taxa de desemprego do IBGE, em média de 3 meses, ao longo do tempo.">i</button></h3>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Taxa de desemprego</li></ul>
         <div class="chart" id="ch-des"></div></div>
     </div>

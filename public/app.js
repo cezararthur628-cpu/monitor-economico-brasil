@@ -107,13 +107,6 @@
     const { diario, mensal, focus, gerado_em } = DADOS;
     const h = hoje(diario);
     const ip = ultimo(mensal, 'ipca_12m'), im = ultimo(mensal, 'ipca_mes'), de = ultimo(mensal, 'desemprego'), dv = ultimo(mensal, 'divida_pib');
-    const meta = ip.v > 4.5 ? 'acima do teto' : ip.v < 1.5 ? 'abaixo do piso' : 'dentro do intervalo';
-
-    const lede = $('lede'); lede.replaceChildren();
-    const b = (t) => { const e = document.createElement('b'); e.textContent = t; return e; };
-    lede.append('O dólar fechou a ', b('R$ ' + num(h.dolar, 4)), ` em ${dia(h.data)}, variação de `, b(pct(h.dolar_dia)),
-      ' no dia. A Selic está em ', b(num(h.selic, 2) + '%'), ' ao ano, e a inflação em 12 meses, em ', b(num(ip.v, 2) + '%'),
-      `, está ${meta} da meta de 3% (teto de 4,5%).`);
 
     put('v-dolar', 'R$ ' + num(h.dolar, 4)); put('v-dolar-dia', pct(h.dolar_dia)); put('v-dolar-30', pct(h.dolar_30d));
     put('v-euro', 'R$ ' + num(h.euro, 4)); put('v-euro-dia', pct(h.euro_dia));
@@ -136,10 +129,10 @@
     });
     const fm = (ind, v) => (v == null ? '—' : ind.startsWith('Dólar') ? 'R$ ' + num(v, 2) : num(v, 2) + '%');
     const NOME = {
-      'IPCA (%)': ['Inflação (IPCA)', 'Quanto os preços devem subir no ano, segundo o mercado.'],
-      'Selic fim de ano (% a.a.)': ['Selic em dezembro', 'O juro básico que o mercado espera no fim do ano.'],
-      'PIB (% cresc.)': ['Crescimento do PIB', 'Quanto a economia deve crescer no ano, já sem a inflação.'],
-      'Dólar fim de ano (R$)': ['Dólar em dezembro', 'O preço do dólar que o mercado espera no fim do ano.'],
+      'IPCA (%)': ['Inflação (IPCA)', 'Inflação que o mercado espera para o ano.'],
+      'Selic fim de ano (% a.a.)': ['Selic em dezembro', 'Juro básico do país que o mercado espera no fim do ano.'],
+      'PIB (% cresc.)': ['Crescimento do PIB', 'PIB é tudo que o país produz. Aqui, quanto deve crescer no ano.'],
+      'Dólar fim de ano (R$)': ['Dólar em dezembro', 'Preço do dólar em reais que o mercado espera no fim do ano.'],
     };
     linhas.forEach((r) => {
       const tr = tb.insertRow();
@@ -219,7 +212,6 @@
     .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.erro || 'Falha ao carregar'); return j; }))
     .then((j) => { DADOS = j; render(); })
     .catch((e) => {
-      const l = $('lede'); l.textContent = 'Não foi possível carregar os dados do Banco Central agora. Tente recarregar a página em alguns minutos.';
-      l.classList.add('err'); console.error(e);
+      $('erro').hidden = false; console.error(e);
     });
 })();
