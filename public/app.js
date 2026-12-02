@@ -135,9 +135,16 @@
       r.v[anos.indexOf(f.ano)] = f.mediana; r.resp = Math.max(r.resp, f.respondentes);
     });
     const fm = (ind, v) => (v == null ? '—' : ind.startsWith('Dólar') ? 'R$ ' + num(v, 2) : num(v, 2) + '%');
+    const DEF = {
+      'IPCA (%)': 'Inflação esperada para o ano todo.',
+      'Selic fim de ano (% a.a.)': 'Taxa de juros básica esperada em dezembro.',
+      'PIB (% cresc.)': 'Crescimento esperado da economia (soma de tudo que o país produz), já descontada a inflação.',
+      'Dólar fim de ano (R$)': 'Cotação do dólar esperada em dezembro.',
+    };
     linhas.forEach((r) => {
       const tr = tb.insertRow();
-      tr.insertCell().textContent = r.indicador;
+      const c = tr.insertCell(); c.textContent = r.indicador;
+      if (DEF[r.indicador]) { const s = document.createElement('span'); s.className = 'def-ind'; s.textContent = DEF[r.indicador]; c.append(s); }
       tr.insertCell().textContent = fm(r.indicador, r.v[0]);
       tr.insertCell().textContent = fm(r.indicador, r.v[1]);
       tr.insertCell().textContent = String(r.resp);

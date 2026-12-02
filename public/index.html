@@ -37,7 +37,6 @@
   .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   @media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   @media (max-width: 420px) { .val { font-size: 24px; } }
   .tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; display: grid; gap: 6px; align-content: start; }
   .tile h3 { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -65,6 +64,9 @@
   th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .def { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--muted); }
+  .card > .def { border-top: 0; padding-top: 0; margin: 0; }
+  td .def-ind { display: block; font-size: 12px; color: var(--muted); white-space: normal; max-width: 46ch; margin-top: 2px; }
   .foot { font-size: 12px; color: var(--muted); margin: 0; }
   .foot a { color: inherit; }
   .loading .val, .loading .lede b { color: var(--muted); }
@@ -79,12 +81,18 @@
   </header>
 
   <section class="tiles" aria-label="Indicadores principais">
-    <article class="tile"><h3>Dólar PTAX (venda)</h3><div class="val" id="v-dolar">—</div><div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div></article>
-    <article class="tile"><h3>Euro PTAX (venda)</h3><div class="val" id="v-euro">—</div><div class="sub"><span id="v-euro-dia">—</span> no dia</div></article>
-    <article class="tile"><h3>Selic meta (% a.a.)</h3><div class="val" id="v-selic">—</div><div class="sub">CDI: <span id="v-cdi">—</span> a.a.</div></article>
-    <article class="tile"><h3>IPCA 12 meses</h3><div class="val" id="v-ipca">—</div><div class="sub"><span id="v-ipca-ref">—</span> · mês: <span id="v-ipca-mes">—</span></div></article>
-    <article class="tile"><h3>Desemprego (PNAD)</h3><div class="val" id="v-des">—</div><div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div></article>
-    <article class="tile"><h3>Dívida bruta (% do PIB)</h3><div class="val" id="v-div">—</div><div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div></article>
+    <article class="tile"><h3>Dólar PTAX (cotação oficial)</h3><div class="val" id="v-dolar">—</div><div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div>
+      <p class="def">Taxa de câmbio de referência calculada pelo Banco Central com a média das cotações dos bancos ao longo do dia. É usada em contratos e operações com moeda estrangeira. "Venda" é o preço para comprar dólar do banco.</p></article>
+    <article class="tile"><h3>Euro PTAX (cotação oficial)</h3><div class="val" id="v-euro">—</div><div class="sub"><span id="v-euro-dia">—</span> no dia</div>
+      <p class="def">Cotação de referência do euro, calculada pelo Banco Central do mesmo jeito que a do dólar. Mostra quantos reais custa um euro.</p></article>
+    <article class="tile"><h3>Selic (juros básicos)</h3><div class="val" id="v-selic">—</div><div class="sub">CDI: <span id="v-cdi">—</span> ao ano</div>
+      <p class="def">Taxa básica de juros, definida pelo Copom do Banco Central a cada 45 dias. Juros altos encarecem o crédito e seguram a inflação. O CDI, juro dos empréstimos de um dia entre bancos, fica logo abaixo dela e é a referência de rendimento de CDBs e da renda fixa.</p></article>
+    <article class="tile"><h3>IPCA (inflação oficial) · 12 meses</h3><div class="val" id="v-ipca">—</div><div class="sub"><span id="v-ipca-ref">—</span> · no mês: <span id="v-ipca-mes">—</span></div>
+      <p class="def">Índice do IBGE que mede quanto subiram os preços de uma cesta de produtos e serviços das famílias. A meta do governo é 3% ao ano, aceitando de 1,5% a 4,5%.</p></article>
+    <article class="tile"><h3>Desemprego (taxa de desocupação)</h3><div class="val" id="v-des">—</div><div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div>
+      <p class="def">Parcela das pessoas de 14 anos ou mais que procuraram trabalho e não encontraram. Medida pela PNAD Contínua do IBGE, sempre com a média de três meses.</p></article>
+    <article class="tile"><h3>Dívida pública (% do PIB)</h3><div class="val" id="v-div">—</div><div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div>
+      <p class="def">Dívida bruta do governo geral: o que União, INSS, estados e municípios devem, comparado a tudo que o país produz em um ano. Quanto mais alta, maior o risco fiscal.</p></article>
   </section>
 
   <section class="section">
@@ -98,9 +106,11 @@
     </div>
     <div class="grid2">
       <div class="card"><h3>Dólar e euro (R$, PTAX venda)</h3>
+        <p class="def">Real mais fraco (linha subindo) deixa importados e viagens mais caros e pode pressionar a inflação.</p>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Dólar</li><li><span class="sw" style="background:var(--c1)"></span>Euro</li></ul>
         <div class="chart" id="ch-cambio"></div></div>
       <div class="card"><h3>Selic meta e CDI (% ao ano)</h3>
+        <p class="def">A Selic muda em degraus, nas reuniões do Copom. O CDI acompanha a Selic, normalmente 0,10 ponto abaixo.</p>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Selic meta</li><li><span class="sw" style="background:var(--c1)"></span>CDI</li></ul>
         <div class="chart" id="ch-juros"></div></div>
     </div>
@@ -110,9 +120,11 @@
     <div class="section-head"><h2>Inflação e emprego</h2></div>
     <div class="grid2">
       <div class="card"><h3>IPCA acumulado em 12 meses (%)</h3>
+        <p class="def">Inflação dos últimos 12 meses. A faixa verde é o intervalo aceito pela meta, e a linha tracejada é o centro, 3%.</p>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>IPCA 12 meses</li><li><span class="sw band" style="background:var(--band)"></span>Intervalo da meta (1,5% a 4,5%)</li></ul>
         <div class="chart" id="ch-ipca"></div></div>
       <div class="card"><h3>Taxa de desocupação (%)</h3>
+        <p class="def">Cada ponto é a média de três meses terminando no mês indicado. Linha caindo significa mais gente empregada.</p>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Desocupação, trimestre móvel</li></ul>
         <div class="chart" id="ch-des"></div></div>
     </div>
@@ -121,7 +133,7 @@
   <section class="section">
     <div class="section-head"><h2>O que o mercado espera (Boletim Focus)</h2></div>
     <div class="card">
-      <p class="note">Mediana das projeções de instituições financeiras, pesquisa de <span id="focus-data">—</span>.</p>
+      <p class="note">O Boletim Focus é uma pesquisa semanal do Banco Central com bancos, corretoras e consultorias sobre o que esperam para a economia. Os números são a mediana das respostas (o valor do meio). Pesquisa de <span id="focus-data">—</span>.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Indicador</th><th id="focus-a1">—</th><th id="focus-a2">—</th><th>Respondentes</th></tr></thead>
