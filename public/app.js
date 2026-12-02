@@ -33,7 +33,7 @@
     el.replaceChildren();
     const rows = o.rows;
     if (!rows.length) { el.textContent = 'Sem dados no período.'; return; }
-    const W = Math.max(260, el.clientWidth || 600), H = 230;
+    const W = Math.max(240, el.clientWidth || 600), H = W < 480 ? 200 : 230;
     const m = { t: 10, r: 14, b: 26, l: 40 };
     const xs = rows.map((r) => pdate(r[o.x]));
     const vals = rows.flatMap((r) => o.series.map((s) => r[s.key])).filter((v) => v != null);
@@ -74,7 +74,7 @@
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
     const bis = d3.bisector((d) => d).center;
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
-      .on('pointermove', (ev) => {
+      .on('pointerdown pointermove', (ev) => {
         const [px] = d3.pointer(ev); const i = bis(xs, x.invert(px)); const r = rows[i];
         guia.attr('x1', x(xs[i])).attr('x2', x(xs[i])).style('opacity', 1);
         tip.replaceChildren();
@@ -84,7 +84,7 @@
         const tw = tip.offsetWidth; let left = x(xs[i]) + 12; if (left + tw > W) left = x(xs[i]) - tw - 12;
         tip.style.left = Math.max(0, left) + 'px'; tip.style.top = m.t + 'px';
       })
-      .on('pointerleave', () => { tip.hidden = true; guia.style('opacity', 0); });
+      .on('pointerleave pointercancel', () => { tip.hidden = true; guia.style('opacity', 0); });
   }
 
   function graficos() {
@@ -135,19 +135,26 @@
       r.v[anos.indexOf(f.ano)] = f.mediana; r.resp = Math.max(r.resp, f.respondentes);
     });
     const fm = (ind, v) => (v == null ? '—' : ind.startsWith('Dólar') ? 'R$ ' + num(v, 2) : num(v, 2) + '%');
-    const DEF = {
-      'IPCA (%)': 'Inflação esperada para o ano todo.',
-      'Selic fim de ano (% a.a.)': 'Taxa de juros básica esperada em dezembro.',
-      'PIB (% cresc.)': 'Crescimento esperado da economia (soma de tudo que o país produz), já descontada a inflação.',
-      'Dólar fim de ano (R$)': 'Cotação do dólar esperada em dezembro.',
+    const NOME = {
+      'IPCA (%)': ['Inflação (IPCA)', 'Quanto os preços devem subir no ano, segundo o mercado.'],
+      'Selic fim de ano (% a.a.)': ['Selic em dezembro', 'O juro básico que o mercado espera no fim do ano.'],
+      'PIB (% cresc.)': ['Crescimento do PIB', 'Quanto a economia deve crescer no ano, já sem a inflação.'],
+      'Dólar fim de ano (R$)': ['Dólar em dezembro', 'O preço do dólar que o mercado espera no fim do ano.'],
     };
     linhas.forEach((r) => {
       const tr = tb.insertRow();
-      const c = tr.insertCell(); c.textContent = r.indicador;
-      if (DEF[r.indicador]) { const s = document.createElement('span'); s.className = 'def-ind'; s.textContent = DEF[r.indicador]; c.append(s); }
+      const [nome, tip] = NOME[r.indicador] || [r.indicador, null];
+      const span = document.createElement('span'); span.className = 'ind'; span.textContent = nome;
+      if (tip) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'info'; b.textContent = 'i';
+        b.setAttribute('aria-label', `O que é: ${nome}?`); b.dataset.titulo = nome; b.dataset.tip = tip;
+        span.append(b);
+      }
+      tr.insertCell().append(span);
       tr.insertCell().textContent = fm(r.indicador, r.v[0]);
       tr.insertCell().textContent = fm(r.indicador, r.v[1]);
-      tr.insertCell().textContent = String(r.resp);
+      const cr = tr.insertCell(); cr.className = 'col-resp'; cr.textContent = String(r.resp);
     });
 
     put('foot-data', dia(h.data));
@@ -155,6 +162,55 @@
     $('app').classList.remove('loading');
     graficos();
   }
+
+  // Explicações: passar o mouse (computador) ou tocar (celular) no ícone "i"
+  const pop = $('pop');
+  const temHover = matchMedia('(hover: hover) and (pointer: fine)');
+  let atual = null;
+  function posicionar() {
+    if (!atual) return;
+    const r = atual.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const w = Math.min(340, vw - 24);
+    pop.style.width = w + 'px';
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12));
+    const h = pop.offsetHeight;
+    let top = r.bottom + 10;
+    if (top + h > innerHeight - 8 && r.top - h - 10 > 0) top = r.top - h - 10;
+    pop.style.left = left + scrollX + 'px';
+    pop.style.top = top + scrollY + 'px';
+  }
+  function abrir(b) {
+    if (atual && atual !== b) fechar();
+    atual = b;
+    pop.textContent = b.dataset.tip || '';
+    pop.hidden = false;
+    b.setAttribute('aria-expanded', 'true');
+    b.setAttribute('aria-describedby', 'pop');
+    posicionar();
+  }
+  function fechar() {
+    if (!atual) return;
+    atual.setAttribute('aria-expanded', 'false');
+    atual.removeAttribute('aria-describedby');
+    atual = null; pop.hidden = true;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.info');
+    if (b) { if (atual === b && !temHover.matches) fechar(); else abrir(b); return; }
+    if (!e.target.closest('#pop')) fechar();
+  });
+  document.addEventListener('mouseover', (e) => { if (!temHover.matches) return; const b = e.target.closest('.info'); if (b) abrir(b); });
+  document.addEventListener('mouseout', (e) => {
+    if (!temHover.matches) return;
+    const b = e.target.closest('.info');
+    if (b && b === atual && !b.contains(e.relatedTarget)) fechar();
+  });
+  document.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.info'); if (b && b.matches(':focus-visible')) abrir(b); });
+  document.addEventListener('focusout', (e) => { if (e.target === atual) fechar(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+  addEventListener('resize', posicionar);
+  addEventListener('scroll', posicionar, { passive: true });
 
   $('periodo').addEventListener('change', (e) => { periodo = +e.target.value; graficos(); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(graficos, 150); });

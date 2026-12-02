@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
 <title>Monitor Econômico Brasil</title>
 <meta name="description" content="Câmbio, juros, inflação, emprego e expectativas do mercado, com dados do Banco Central do Brasil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,51 +27,83 @@
       --ok: #5cc49a; --bad: #f0857a; --warn: #e6b45a; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); }
-  .wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 48px;
+  .wrap { max-width: 1180px; margin: 0 auto;
+    padding-block: max(32px, env(safe-area-inset-top, 0px)) max(48px, env(safe-area-inset-bottom, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
     display: grid; gap: 36px; }
-  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
-  h2 { font-size: 18px; font-weight: 600; margin: 0; }
-  h3 { font-size: 14px; font-weight: 600; margin: 0; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px; }
+  h3 { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px; }
   .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
   .lede { margin: 0; max-width: 68ch; font-size: 16px; }
   .lede b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 420px) { .val { font-size: 24px; } }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; display: grid; gap: 6px; align-content: start; }
-  .tile h3 { font-size: 12px; font-weight: 500; color: var(--muted); }
-  .val { font-family: var(--serif); font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tile h3 { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .val { font-family: var(--serif); font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
   .good { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+
   .section { display: grid; gap: 14px; }
-  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-  select { font: inherit; font-size: 13px; color: var(--fg); background-color: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
-  select:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); }
+  select { font: inherit; font-size: 14px; color: var(--fg); background-color: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  select:focus-visible, .info:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; }
   .sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
   .sw.band { height: 10px; opacity: .3; }
-  .chart { position: relative; min-height: 230px; }
+  .chart { position: relative; min-height: 230px; touch-action: pan-y; }
   .chart svg { display: block; overflow: visible; }
   .chart text, .tick-m { font-size: 11px; fill: var(--muted); font-family: var(--font); }
   .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 20px rgb(0 0 0 / .12); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
   .tip strong { display: block; font-weight: 400; color: var(--muted); }
   .note { margin: 0; font-size: 12px; color: var(--muted); }
   .err { font-size: 13px; color: var(--bad); }
+
+  /* Ícone de explicação */
+  .info { position: relative; flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; margin: 0;
+    border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: var(--muted);
+    font: italic 600 11px/1 var(--serif); cursor: help; -webkit-tap-highlight-color: transparent; vertical-align: middle; }
+  .info::after { content: ""; position: absolute; inset: -11px; }  /* área de toque de 40px */
+  .info:hover, .info[aria-expanded="true"] { color: var(--c0); }
+  .pop { position: absolute; z-index: 50; max-width: 340px; background: var(--panel); color: var(--fg);
+    border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .18);
+    padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  .pop b { display: block; font-size: 12px; font-weight: 600; color: var(--c0); margin-bottom: 2px; }
+
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th, td { text-align: right; padding: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
+  td:first-child { white-space: normal; }
+  .ind { display: inline-flex; align-items: center; gap: 6px; }
   thead th { font-size: 12px; font-weight: 500; color: var(--muted); }
-  .def { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--muted); }
-  .card > .def { border-top: 0; padding-top: 0; margin: 0; }
-  td .def-ind { display: block; font-size: 12px; color: var(--muted); white-space: normal; max-width: 46ch; margin-top: 2px; }
   .foot { font-size: 12px; color: var(--muted); margin: 0; }
   .foot a { color: inherit; }
   .loading .val, .loading .lede b { color: var(--muted); }
+
+  /* Celular */
+  @media (max-width: 600px) {
+    body { font-size: 14px; }
+    .wrap { gap: 26px; padding-block: max(20px, env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-bottom, 0px)); }
+    .lede { font-size: 15px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tile { padding: 12px; gap: 4px; }
+    .tile h3 { font-size: 12px; }
+    .val { font-size: 23px; }
+    .sub { font-size: 11.5px; }
+    .card { padding: 14px; }
+    .section-head select { width: 100%; }
+    .chart { min-height: 200px; }
+    th, td { padding: 10px 6px; }
+    .col-resp { display: none; }
+  }
+  @media (max-width: 360px) { .val { font-size: 20px; } }
 </style>
 </head>
 <body>
@@ -81,18 +115,36 @@
   </header>
 
   <section class="tiles" aria-label="Indicadores principais">
-    <article class="tile"><h3>Dólar PTAX (cotação oficial)</h3><div class="val" id="v-dolar">—</div><div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div>
-      <p class="def">Taxa de câmbio de referência calculada pelo Banco Central com a média das cotações dos bancos ao longo do dia. É usada em contratos e operações com moeda estrangeira. "Venda" é o preço para comprar dólar do banco.</p></article>
-    <article class="tile"><h3>Euro PTAX (cotação oficial)</h3><div class="val" id="v-euro">—</div><div class="sub"><span id="v-euro-dia">—</span> no dia</div>
-      <p class="def">Cotação de referência do euro, calculada pelo Banco Central do mesmo jeito que a do dólar. Mostra quantos reais custa um euro.</p></article>
-    <article class="tile"><h3>Selic (juros básicos)</h3><div class="val" id="v-selic">—</div><div class="sub">CDI: <span id="v-cdi">—</span> ao ano</div>
-      <p class="def">Taxa básica de juros, definida pelo Copom do Banco Central a cada 45 dias. Juros altos encarecem o crédito e seguram a inflação. O CDI, juro dos empréstimos de um dia entre bancos, fica logo abaixo dela e é a referência de rendimento de CDBs e da renda fixa.</p></article>
-    <article class="tile"><h3>IPCA (inflação oficial) · 12 meses</h3><div class="val" id="v-ipca">—</div><div class="sub"><span id="v-ipca-ref">—</span> · no mês: <span id="v-ipca-mes">—</span></div>
-      <p class="def">Índice do IBGE que mede quanto subiram os preços de uma cesta de produtos e serviços das famílias. A meta do governo é 3% ao ano, aceitando de 1,5% a 4,5%.</p></article>
-    <article class="tile"><h3>Desemprego (taxa de desocupação)</h3><div class="val" id="v-des">—</div><div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div>
-      <p class="def">Parcela das pessoas de 14 anos ou mais que procuraram trabalho e não encontraram. Medida pela PNAD Contínua do IBGE, sempre com a média de três meses.</p></article>
-    <article class="tile"><h3>Dívida pública (% do PIB)</h3><div class="val" id="v-div">—</div><div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div>
-      <p class="def">Dívida bruta do governo geral: o que União, INSS, estados e municípios devem, comparado a tudo que o país produz em um ano. Quanto mais alta, maior o risco fiscal.</p></article>
+    <article class="tile">
+      <h3>Dólar <button type="button" class="info" aria-label="O que é o dólar PTAX?" data-titulo="Dólar PTAX" data-tip="Quanto custa 1 dólar em reais, pela média oficial do Banco Central no dia.">i</button></h3>
+      <div class="val" id="v-dolar">—</div>
+      <div class="sub"><span id="v-dolar-dia">—</span> no dia · <span id="v-dolar-30">—</span> em 30 dias</div>
+    </article>
+    <article class="tile">
+      <h3>Euro <button type="button" class="info" aria-label="O que é o euro PTAX?" data-titulo="Euro PTAX" data-tip="Quanto custa 1 euro em reais, pela média oficial do Banco Central no dia.">i</button></h3>
+      <div class="val" id="v-euro">—</div>
+      <div class="sub"><span id="v-euro-dia">—</span> no dia</div>
+    </article>
+    <article class="tile">
+      <h3>Selic <button type="button" class="info" aria-label="O que é a Selic?" data-titulo="Selic" data-tip="Juro básico do país, definido pelo Banco Central. Quando sobe, o crédito encarece.">i</button></h3>
+      <div class="val" id="v-selic">—</div>
+      <div class="sub">CDI: <span id="v-cdi">—</span> <button type="button" class="info" aria-label="O que é o CDI?" data-titulo="CDI" data-tip="Juro que os bancos cobram entre si. Base do rendimento de CDBs e renda fixa.">i</button></div>
+    </article>
+    <article class="tile">
+      <h3>Inflação (IPCA) <button type="button" class="info" aria-label="O que é o IPCA?" data-titulo="IPCA" data-tip="Quanto os preços do dia a dia subiram nos últimos 12 meses. A meta do governo é 3%.">i</button></h3>
+      <div class="val" id="v-ipca">—</div>
+      <div class="sub"><span id="v-ipca-ref">—</span> · no mês: <span id="v-ipca-mes">—</span></div>
+    </article>
+    <article class="tile">
+      <h3>Desemprego <button type="button" class="info" aria-label="O que é a taxa de desemprego?" data-titulo="Desemprego" data-tip="De cada 100 pessoas que querem trabalhar, quantas estão sem emprego.">i</button></h3>
+      <div class="val" id="v-des">—</div>
+      <div class="sub"><span id="v-des-ref">—</span> · antes: <span id="v-des-ant">—</span></div>
+    </article>
+    <article class="tile">
+      <h3>Dívida pública <button type="button" class="info" aria-label="O que é a dívida pública?" data-titulo="Dívida pública" data-tip="Quanto o governo deve, comparado a tudo que o país produz em um ano (PIB).">i</button></h3>
+      <div class="val" id="v-div">—</div>
+      <div class="sub"><span id="v-div-ref">—</span> · antes: <span id="v-div-ant">—</span></div>
+    </article>
   </section>
 
   <section class="section">
@@ -105,13 +157,11 @@
       </select>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Dólar e euro (R$, PTAX venda)</h3>
-        <p class="def">Real mais fraco (linha subindo) deixa importados e viagens mais caros e pode pressionar a inflação.</p>
+      <div class="card"><h3>Dólar e euro (R$) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Linha subindo: real mais fraco, e importados e viagens ficam mais caros.">i</button></h3>
         <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Dólar</li><li><span class="sw" style="background:var(--c1)"></span>Euro</li></ul>
         <div class="chart" id="ch-cambio"></div></div>
-      <div class="card"><h3>Selic meta e CDI (% ao ano)</h3>
-        <p class="def">A Selic muda em degraus, nas reuniões do Copom. O CDI acompanha a Selic, normalmente 0,10 ponto abaixo.</p>
-        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Selic meta</li><li><span class="sw" style="background:var(--c1)"></span>CDI</li></ul>
+      <div class="card"><h3>Selic e CDI (% ao ano) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="A Selic muda nas reuniões do Banco Central. O CDI anda logo abaixo dela.">i</button></h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Selic</li><li><span class="sw" style="background:var(--c1)"></span>CDI</li></ul>
         <div class="chart" id="ch-juros"></div></div>
     </div>
   </section>
@@ -119,24 +169,22 @@
   <section class="section">
     <div class="section-head"><h2>Inflação e emprego</h2></div>
     <div class="grid2">
-      <div class="card"><h3>IPCA acumulado em 12 meses (%)</h3>
-        <p class="def">Inflação dos últimos 12 meses. A faixa verde é o intervalo aceito pela meta, e a linha tracejada é o centro, 3%.</p>
-        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>IPCA 12 meses</li><li><span class="sw band" style="background:var(--band)"></span>Intervalo da meta (1,5% a 4,5%)</li></ul>
+      <div class="card"><h3>Inflação em 12 meses (%) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Faixa verde: inflação aceita pela meta (1,5% a 4,5%). Linha tracejada: o alvo de 3%.">i</button></h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>IPCA 12 meses</li><li><span class="sw band" style="background:var(--band)"></span>Meta (1,5% a 4,5%)</li></ul>
         <div class="chart" id="ch-ipca"></div></div>
-      <div class="card"><h3>Taxa de desocupação (%)</h3>
-        <p class="def">Cada ponto é a média de três meses terminando no mês indicado. Linha caindo significa mais gente empregada.</p>
-        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Desocupação, trimestre móvel</li></ul>
+      <div class="card"><h3>Desemprego (%) <button type="button" class="info" aria-label="Como ler este gráfico?" data-titulo="Como ler" data-tip="Média de três meses do IBGE. Linha caindo: mais gente conseguindo trabalho.">i</button></h3>
+        <ul class="legend"><li><span class="sw" style="background:var(--c0)"></span>Taxa de desemprego</li></ul>
         <div class="chart" id="ch-des"></div></div>
     </div>
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>O que o mercado espera (Boletim Focus)</h2></div>
+    <div class="section-head"><h2>O que o mercado espera <button type="button" class="info" aria-label="O que é o Boletim Focus?" data-titulo="Boletim Focus" data-tip="Pesquisa semanal do Banco Central sobre o que o mercado espera da economia.">i</button></h2></div>
     <div class="card">
-      <p class="note">O Boletim Focus é uma pesquisa semanal do Banco Central com bancos, corretoras e consultorias sobre o que esperam para a economia. Os números são a mediana das respostas (o valor do meio). Pesquisa de <span id="focus-data">—</span>.</p>
+      <p class="note">Boletim Focus, pesquisa de <span id="focus-data">—</span>. Valor do meio entre as respostas.</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Indicador</th><th id="focus-a1">—</th><th id="focus-a2">—</th><th>Respondentes</th></tr></thead>
+          <thead><tr><th>Indicador</th><th id="focus-a1">—</th><th id="focus-a2">—</th><th class="col-resp">Respostas</th></tr></thead>
           <tbody id="focus-body"></tbody>
         </table>
       </div>
@@ -145,6 +193,8 @@
 
   <p class="foot">Fonte: <a href="https://www3.bcb.gov.br/sgspub/" target="_blank" rel="noopener">Banco Central do Brasil (SGS)</a> e <a href="https://www.bcb.gov.br/publicacoes/focus" target="_blank" rel="noopener">Boletim Focus</a>. Cotações até <span id="foot-data">—</span>; dados consultados em <span id="foot-gerado">—</span>. Selic e CDI repetem o último valor publicado nos dias sem nova divulgação.</p>
 </main>
+
+<div class="pop" id="pop" role="tooltip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="app.js"></script>
