@@ -27,6 +27,7 @@
       --ok: #5cc49a; --bad: #f0857a; --warn: #e6b45a; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); }
   .wrap { max-width: 1180px; margin: 0 auto;
@@ -85,6 +86,41 @@
   .foot a { color: inherit; }
   .loading .val { color: var(--muted); }
 
+  /* Abas */
+  .tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tabs a { padding: 10px 16px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a:hover { color: var(--fg); }
+  .tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--c0); }
+  .tabs a:focus-visible { outline: 2px solid var(--c0); outline-offset: -2px; }
+  .aba { display: grid; gap: 36px; }
+
+  /* Tabelas do G20 */
+  .tabela-card { padding: 0; overflow: hidden; }
+  .tabela-g20 th, .tabela-g20 td { padding: 9px 12px; }
+  .tabela-g20 th:first-child, .tabela-g20 td:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+  .tabela-g20 thead th { vertical-align: bottom; white-space: normal; min-width: 92px; line-height: 1.3; }
+  .tabela-g20 thead th:first-child { min-width: 0; }
+  .ord { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  .ord:hover { color: var(--fg); }
+  .ord[aria-sort]::after { content: " ↓"; }
+  .ord[aria-sort="ascending"]::after { content: " ↑"; }
+  .th-wrap { display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
+  .tabela-g20 tbody tr.destaque td { background: color-mix(in srgb, var(--c1) 12%, var(--panel)); font-weight: 600; }
+  .tabela-g20 tbody tr.grupo td { color: var(--muted); }
+  .tabela-g20 td .ano { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+  .tabela-g20 td .ano.velho { color: var(--warn); }
+  .tabela-g20 tbody tr { cursor: pointer; }
+  .tabela-g20 tbody tr:hover td { background: color-mix(in srgb, var(--c0) 7%, var(--panel)); }
+  .ranking { position: relative; }
+  .ranking svg { display: block; }
+  .ranking text { font-size: 12px; fill: var(--fg); font-family: var(--font); }
+  .ranking text.v { fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .g-carregando { margin: 0; color: var(--muted); font-size: 13px; }
+  .tiles-pais .val { font-size: 26px; }
+  .tile .meta { font-size: 11px; color: var(--muted); }
+  .analise { margin: 0; padding-left: 18px; display: grid; gap: 8px; max-width: 75ch; }
+  .analise li::marker { color: var(--c0); }
+
   /* Celular */
   @media (max-width: 600px) {
     body { font-size: 14px; }
@@ -99,6 +135,11 @@
     .chart { min-height: 200px; }
     th, td { padding: 10px 6px; }
     .col-resp { display: none; }
+    .tabs a { padding: 10px 12px; flex: 1; text-align: center; }
+    .aba { gap: 26px; }
+    .tabela-g20 th, .tabela-g20 td { padding: 8px; font-size: 13px; }
+    .tabela-g20 thead th { min-width: 78px; }
+    .tiles-pais .val { font-size: 21px; }
   }
   @media (max-width: 360px) { .val { font-size: 20px; } }
 </style>
@@ -106,11 +147,17 @@
 <body>
 <main class="wrap loading" id="app">
   <header>
-    <p class="eyebrow">Economia brasileira · boletim diário</p>
+    <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
     <h1>Monitor Econômico Brasil</h1>
     <p class="err" id="erro" hidden>Não foi possível carregar os dados do Banco Central agora. Tente recarregar a página em alguns minutos.</p>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#brasil" data-aba="brasil">Brasil</a>
+      <a href="#g20" data-aba="g20">G20</a>
+      <a href="#sociedade" data-aba="sociedade">Sociedade</a>
+    </nav>
   </header>
 
+  <div class="aba" id="aba-brasil">
   <section class="tiles" aria-label="Indicadores principais">
     <article class="tile">
       <h3>Dólar <button type="button" class="info" aria-label="O que é o dólar PTAX?" data-titulo="Dólar PTAX" data-tip="Preço oficial do dólar em reais. Mexe no preço de importados e viagens.">i</button></h3>
@@ -189,11 +236,62 @@
   </section>
 
   <p class="foot">Fonte: <a href="https://www3.bcb.gov.br/sgspub/" target="_blank" rel="noopener">Banco Central do Brasil (SGS)</a> e <a href="https://www.bcb.gov.br/publicacoes/focus" target="_blank" rel="noopener">Boletim Focus</a>. Cotações até <span id="foot-data">—</span>; dados consultados em <span id="foot-gerado">—</span>. Selic e CDI repetem o último valor publicado nos dias sem nova divulgação.</p>
+  </div>
+
+  <div class="aba" id="aba-g20" hidden>
+    <section class="section">
+      <div class="section-head"><h2>Economia do G20 <button type="button" class="info" aria-label="O que é o G20?" data-tip="Fórum das principais economias: 19 países, a União Europeia e a União Africana.">i</button></h2></div>
+      <p class="note">19 países e a União Europeia. A União Africana fica de fora porque não há dados agregados comparáveis para ela. Toque no nome de uma coluna para ordenar.</p>
+      <p class="g-carregando">Carregando dados do FMI, BIS e Banco Mundial…</p>
+      <p class="err g-erro" hidden>Não foi possível carregar os dados internacionais agora. Tente recarregar a página em alguns minutos.</p>
+      <div class="card tabela-card"><div class="table-wrap"><table class="tabela-g20" id="tab-eco"></table></div></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Comparação</h2>
+        <select id="rank-eco" aria-label="Indicador da comparação"></select></div>
+      <div class="card"><p class="note" id="rank-eco-nota">—</p><div class="ranking" id="ch-rank-eco"></div></div>
+    </section>
+
+    <section class="section" id="pais">
+      <div class="section-head"><h2>País em detalhe</h2>
+        <select id="sel-pais" aria-label="País"></select></div>
+      <div class="tiles tiles-pais" id="pais-cards"></div>
+      <div class="card"><h3>Análise <button type="button" class="info" aria-label="Como é feita a análise?" data-tip="Frases geradas a partir dos dados, comparando o país com a mediana do G20.">i</button></h3>
+        <ul class="analise" id="pais-analise"></ul></div>
+    </section>
+  </div>
+
+  <div class="aba" id="aba-sociedade" hidden>
+    <section class="section">
+      <div class="section-head"><h2>Brasil em números</h2></div>
+      <p class="g-carregando">Carregando dados do IBGE e do Banco Mundial…</p>
+      <p class="err g-erro" hidden>Não foi possível carregar os dados internacionais agora. Tente recarregar a página em alguns minutos.</p>
+      <div class="tiles" id="br-social"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Sociedade no G20</h2></div>
+      <p class="note">Cada número mostra o ano do dado mais recente publicado: pesquisas sociais saem com 1 a 3 anos de atraso. Toque no nome de uma coluna para ordenar.</p>
+      <div class="card tabela-card"><div class="table-wrap"><table class="tabela-g20" id="tab-soc"></table></div></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Comparação</h2>
+        <select id="rank-soc" aria-label="Indicador da comparação"></select></div>
+      <div class="card"><p class="note" id="rank-soc-nota">—</p><div class="ranking" id="ch-rank-soc"></div></div>
+    </section>
+
+    <p class="note">Sobre criminalidade: só a taxa de homicídios é comparável entre países. Roubos, furtos e outros crimes são definidos e registrados de forma diferente em cada lei nacional, por isso não entram na comparação.</p>
+  </div>
+
+  <p class="foot" id="foot-g20" hidden>Fontes: <a href="https://www.imf.org/external/datamapper/" target="_blank" rel="noopener">FMI, World Economic Outlook</a> (PIB, crescimento, inflação e dívida; valores de <span class="g-ano">—</span> são estimativas), <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS</a> (juros básicos), <a href="https://data.worldbank.org/" target="_blank" rel="noopener">Banco Mundial</a> com dados de UNODC, FAO, OIT e ONU, e <a href="https://sidra.ibge.gov.br/tabela/6579" target="_blank" rel="noopener">IBGE</a> (população do Brasil). Consultado em <span id="g-gerado">—</span>.</p>
 </main>
 
 <div class="pop" id="pop" role="tooltip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="app.js"></script>
+<script src="g20.js"></script>
 </body>
 </html>
