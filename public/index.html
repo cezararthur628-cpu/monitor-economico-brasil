@@ -142,11 +142,82 @@
     .tiles-pais .val { font-size: 21px; }
   }
   @media (max-width: 360px) { .val { font-size: 20px; } }
+  /* Login e cadastro */
+  .auth { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)); }
+  .auth-box { width: min(100%, 400px); display: grid; gap: 18px; }
+  .auth-marca { text-align: center; }
+  .auth-marca h1 { margin: 0; }
+  .auth-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .06); }
+  .auth-card h2 { font-size: 20px; }
+  .auth-card .sub2 { margin: -10px 0 0; font-size: 13px; color: var(--muted); }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 10px; padding: 4px; gap: 4px; }
+  .auth-tabs button { font: inherit; font-weight: 500; font-size: 14px; border: 0; border-radius: 7px; padding: 9px; min-height: 40px; background: transparent; color: var(--muted); cursor: pointer; }
+  .auth-tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .auth form { display: grid; gap: 14px; }
+  .campo { display: grid; gap: 6px; }
+  .campo label { font-size: 13px; font-weight: 500; }
+  .campo input { font: inherit; font-size: 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--axis); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
+  .campo input:focus-visible { outline: 2px solid var(--c0); outline-offset: 1px; border-color: transparent; }
+  .senha-wrap { position: relative; }
+  .senha-wrap input { padding-right: 84px; }
+  .senha-wrap button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: inherit; font-size: 13px; color: var(--c0); background: none; border: 0; padding: 8px 10px; cursor: pointer; }
+  .btn { font: inherit; font-weight: 600; font-size: 15px; color: #fff; background: var(--c0); border: 0; border-radius: 8px; min-height: 46px; padding: 10px 16px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .btn { color: #0c1210; } }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn:focus-visible, .auth-tabs button:focus-visible, .link:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+  .link { font: inherit; font-size: 13px; color: var(--c0); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; justify-self: center; }
+  .auth-msg { margin: 0; font-size: 13px; border-radius: 8px; padding: 10px 12px; }
+  .auth-msg.erro { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--panel)); }
+  .auth-msg.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+  .auth-rodape { text-align: center; font-size: 12px; color: var(--muted); margin: 0; }
+  .usuario { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; color: var(--muted); }
+  .usuario span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
+  .usuario button { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  @media (max-width: 600px) { .auth-card { padding: 18px; } }
 </style>
 </head>
 <body>
-<main class="wrap loading" id="app">
+<section class="auth" id="auth" hidden>
+  <div class="auth-box">
+    <div class="auth-marca">
+      <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
+      <h1>Monitor Econômico Brasil</h1>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Acesso">
+        <button type="button" role="tab" data-ir="entrar" aria-selected="true">Entrar</button>
+        <button type="button" role="tab" data-ir="cadastrar" aria-selected="false">Criar conta</button>
+      </div>
+      <h2 id="auth-titulo">Entrar</h2>
+      <p class="sub2" id="auth-sub">Acesse o painel com seu e-mail e senha.</p>
+      <form id="auth-form">
+        <div class="campo" id="campo-nome" hidden>
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" autocomplete="name" maxlength="120">
+        </div>
+        <div class="campo" id="campo-email">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        </div>
+        <div class="campo" id="campo-senha">
+          <label for="senha">Senha</label>
+          <div class="senha-wrap">
+            <input id="senha" name="senha" type="password" autocomplete="current-password" minlength="6" required>
+            <button type="button" id="ver-senha" aria-pressed="false" aria-controls="senha">Mostrar</button>
+          </div>
+        </div>
+        <p class="auth-msg" id="auth-msg" role="status" aria-live="polite" hidden></p>
+        <button class="btn" id="auth-btn" type="submit">Entrar</button>
+      </form>
+      <button type="button" class="link" data-ir="recuperar" data-modo="recuperar">Esqueci minha senha</button>
+      <button type="button" class="link" data-ir="entrar" data-modo="entrar" hidden>Voltar para o login</button>
+    </div>
+    <p class="auth-rodape">Dados do Banco Central, IBGE, FMI, BIS e Banco Mundial.</p>
+  </div>
+</section>
+<main class="wrap loading" id="app" hidden>
   <header>
+    <div class="usuario"><span id="usuario-nome"></span><button type="button" id="sair">Sair</button></div>
     <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
     <h1>Monitor Econômico Brasil</h1>
     <p class="err" id="erro" hidden>Não foi possível carregar os dados do Banco Central agora. Tente recarregar a página em alguns minutos.</p>
@@ -291,7 +362,7 @@
 <div class="pop" id="pop" role="tooltip" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="app.js"></script>
-<script src="g20.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
