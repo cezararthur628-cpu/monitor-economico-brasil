@@ -51,7 +51,6 @@
     if (n.oficial) topo.append(el('span', 'selo-n oficial', 'Fonte oficial'));
     n.paises.slice(0, 3).forEach((p) => topo.append(el('span', 'selo-n pais', PAIS[p] || p)));
     n.temas.filter((t) => t !== 'politica' || n.temas.length === 1).slice(0, 2).forEach((t) => topo.append(el('span', 'selo-n tema', TEMA[t] || t)));
-    if (n.idioma === 'en') topo.append(el('span', 'selo-n idioma', 'Em inglês'));
     c.append(topo);
     const h = el('h3', 'n-titulo');
     const a = el('a', null, n.titulo);

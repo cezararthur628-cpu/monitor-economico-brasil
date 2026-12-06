@@ -18,7 +18,7 @@ Abas G20 e Sociedade (19 países e União Europeia):
 
 A aba Notícias junta manchetes de economia e de decisões políticas que afetam a economia, do Brasil e do G20.
 
-- `lib/noticias.js` lê os feeds RSS públicos de g1, Agência Brasil, InfoMoney, Folha, BBC News Brasil, DW Brasil, BBC Business, CNBC, The Guardian, Nikkei Asia, Economic Times, Al Jazeera e dos bancos centrais (Federal Reserve, BCE e Bank of England).
+- `lib/noticias.js` lê os feeds RSS públicos de portais em português: g1, Agência Brasil, Estadão, Folha, InfoMoney, Exame, Money Times, IstoÉ Dinheiro, Bloomberg Línea, Poder360, CNN Brasil, Investing.com Brasil, Euronews, BBC News Brasil, DW Brasil e RFI Brasil. Todas as notícias, inclusive as de outros países do G20, chegam em português.
 - Cada notícia é classificada por país do G20, tema (juros, inflação, contas públicas, comércio exterior etc.) e impacto, por palavras-chave. Notícias sem assunto econômico ficam de fora.
 - `api/noticias.js` fica 2 minutos em cache na CDN; a página busca de novo a cada 2 minutos enquanto a aba está aberta.
 - O site mostra só título, resumo do próprio feed e link para a matéria original.
