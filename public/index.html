@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1120">
-<title>Monitor Econômico Brasil</title>
-<meta name="description" content="Câmbio, juros, inflação, emprego e expectativas do mercado, com dados do Banco Central do Brasil.">
+<title>Monitor Econômico G20</title>
+<meta name="description" content="Economia do Brasil e do G20: câmbio, juros, inflação, emprego, dados sociais e notícias que movem a economia em tempo real.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
@@ -234,6 +234,50 @@
     .lado-pe .usuario span { max-width: 40vw; }
     .ao-vivo { display: none; }
   }
+  /* ===== Aba Notícias ===== */
+  .n-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .n-acoes .ao-vivo { display: inline-flex; }
+  .n-btn { font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; min-height: 34px; cursor: pointer; }
+  .n-btn:hover { border-color: var(--c0); }
+  .n-btn:focus-visible, .chips button:focus-visible, .n-titulo a:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+  .n-mais { justify-self: center; padding: 10px 22px; }
+  .n-filtros { display: grid; gap: 12px; padding: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { font: inherit; font-size: 13px; font-weight: 500; color: var(--muted); background: var(--bg2); border: 1px solid var(--line); border-radius: 99px; padding: 7px 16px; min-height: 36px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { color: #04131a; background: var(--c0); border-color: var(--c0); }
+  .n-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; align-items: center; }
+  .n-campos input[type="search"] { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; width: 100%; }
+  .n-campos input[type="search"]:focus-visible { outline: 2px solid var(--c0); outline-offset: 1px; }
+  .n-toggle { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--fg); cursor: pointer; min-height: 40px; }
+  .n-toggle input { width: 18px; height: 18px; accent-color: var(--c1); }
+  .n-bloco { display: grid; gap: 10px; }
+  .n-sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .n-destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .n-lista { display: grid; gap: 10px; }
+  .noticia { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; align-content: start; position: relative; }
+  .noticia.alto { border-left: 3px solid var(--c1); }
+  .noticia.destaque { border-left: 0; border-top: 2px solid var(--c1); background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 9%, var(--panel2)), var(--panel)); }
+  .n-selos { display: flex; flex-wrap: wrap; gap: 5px; }
+  .selo-n { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; border-radius: 99px; padding: 2px 8px; background: var(--bg2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+  .selo-n.alto { color: #1a0d02; background: var(--c1); border-color: var(--c1); }
+  .selo-n.nova { color: #04131a; background: var(--c0); border-color: var(--c0); }
+  .selo-n.oficial { color: var(--c2); border-color: color-mix(in srgb, var(--c2) 50%, var(--line)); }
+  .selo-n.pais { color: var(--fg); }
+  .selo-n.tema { color: var(--c0); border-color: color-mix(in srgb, var(--c0) 35%, var(--line)); }
+  .n-titulo { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; display: block; }
+  .destaque .n-titulo { font-size: 15px; }
+  .n-titulo a { color: var(--fg); text-decoration: none; }
+  .n-titulo a:hover { color: var(--c0); text-decoration: underline; text-underline-offset: 3px; }
+  .n-titulo a::after { content: ""; position: absolute; inset: 0; } /* cartão inteiro clicável */
+  .n-resumo { margin: 0; font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .n-pe { margin: 0; font-size: 12px; color: var(--muted); }
+  .n-pe b { font-weight: 600; color: var(--fg); }
+  @media (max-width: 600px) {
+    .noticia { padding: 12px 14px; }
+    .n-titulo { font-size: 15px; }
+    .n-acoes { width: 100%; justify-content: space-between; }
+    .chips button { flex: 1; padding: 7px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -242,7 +286,7 @@
     <div class="auth-marca">
       <span class="logo" aria-hidden="true">ME</span>
       <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
-      <h1>Monitor Econômico Brasil</h1>
+      <h1>Monitor Econômico G20</h1>
     </div>
     <div class="auth-card">
       <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Acesso">
@@ -278,12 +322,13 @@
 </section>
 <div class="shell loading" id="app" hidden>
 <aside class="lado">
-  <div class="marca"><span class="logo" aria-hidden="true">ME</span><span>Monitor<small>Econômico Brasil</small></span></div>
+  <div class="marca"><span class="logo" aria-hidden="true">ME</span><span>Monitor<small>Econômico G20</small></span></div>
   <p class="lado-titulo">Painéis</p>
   <nav class="tabs" aria-label="Seções">
     <a href="#brasil" data-aba="brasil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Brasil</a>
     <a href="#g20" data-aba="g20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>G20</a>
     <a href="#sociedade" data-aba="sociedade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Sociedade</a>
+    <a href="#noticias" data-aba="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg>Notícias</a>
   </nav>
   <div class="lado-pe">
     <div class="usuario"><span id="usuario-nome"></span><button type="button" id="sair">Sair</button></div>
@@ -293,7 +338,7 @@
   <header class="topo">
     <div>
       <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
-      <h1>Monitor Econômico Brasil</h1>
+      <h1>Monitor Econômico G20</h1>
     </div>
     <span class="ao-vivo">Dados oficiais ao vivo</span>
     <p class="err" id="erro" hidden>Não foi possível carregar os dados do Banco Central agora. Tente recarregar a página em alguns minutos.</p>
@@ -425,6 +470,41 @@
     </section>
 
     <p class="note">Sobre criminalidade: só a taxa de homicídios é comparável entre países. Roubos, furtos e outros crimes são definidos e registrados de forma diferente em cada lei nacional, por isso não entram na comparação.</p>
+  </div>
+
+  <div class="aba" id="aba-noticias" hidden>
+  <section class="section">
+    <div class="section-head">
+      <h2>Notícias que movem a economia <button type="button" class="info" aria-label="Sobre as notícias" data-titulo="Notícias" data-tip="Manchetes de portais e bancos centrais sobre economia e decisões políticas que afetam juros, preços, emprego e comércio.">i</button></h2>
+      <div class="n-acoes"><span class="ao-vivo" id="n-status" aria-live="polite">Carregando…</span><button type="button" class="n-btn" id="n-atualizar">Atualizar</button></div>
+    </div>
+    <div class="card n-filtros">
+      <div class="chips" role="group" aria-label="Região">
+        <button type="button" data-regiao="todos" aria-pressed="true">Tudo</button>
+        <button type="button" data-regiao="brasil" aria-pressed="false">Brasil</button>
+        <button type="button" data-regiao="mundo" aria-pressed="false">G20 e mundo</button>
+      </div>
+      <div class="n-campos">
+        <select id="n-pais" aria-label="País"><option value="">Todos os países</option></select>
+        <select id="n-tema" aria-label="Tema"><option value="">Todos os temas</option></select>
+        <input type="search" id="n-busca" placeholder="Buscar: Copom, tarifas, Fed…" aria-label="Buscar notícias">
+        <label class="n-toggle"><input type="checkbox" id="n-alto"> Só alto impacto</label>
+      </div>
+    </div>
+    <p class="g-carregando" id="n-carregando">Buscando notícias nos portais…</p>
+    <p class="err" id="n-erro" hidden>Não foi possível carregar as notícias agora. Tente de novo em alguns minutos.</p>
+    <section class="n-bloco" id="n-destaques-sec" hidden aria-label="Destaques">
+      <h3 class="n-sub">Destaques de alto impacto</h3>
+      <div class="n-destaques" id="n-destaques"></div>
+    </section>
+    <section class="n-bloco" aria-label="Todas as notícias">
+      <h3 class="n-sub" id="n-contagem"></h3>
+      <div class="n-lista" id="n-lista"></div>
+      <p class="note" id="n-vazio" hidden>Nenhuma notícia com esses filtros. Tente outro país, tema ou busca.</p>
+      <button type="button" class="n-btn n-mais" id="n-mais" hidden>Ver mais notícias</button>
+    </section>
+    <p class="foot">Manchetes e resumos dos próprios portais, com link para a matéria completa. Fontes: <span id="n-fontes">—</span>. Classificação de país, tema e impacto feita automaticamente por palavras-chave; pode haver enganos. Atualiza a cada 2 minutos.</p>
+  </section>
   </div>
 
   <p class="foot" id="foot-g20" hidden>Fontes: <a href="https://www.imf.org/external/datamapper/" target="_blank" rel="noopener">FMI, World Economic Outlook</a> (PIB, crescimento, inflação e dívida; valores de <span class="g-ano">—</span> são estimativas), <a href="https://data.bis.org/topics/CBPOL" target="_blank" rel="noopener">BIS</a> (juros básicos), <a href="https://data.worldbank.org/" target="_blank" rel="noopener">Banco Mundial</a> com dados de UNODC, FAO, OIT e ONU, e <a href="https://sidra.ibge.gov.br/tabela/6579" target="_blank" rel="noopener">IBGE</a> (população do Brasil). Consultado em <span id="g-gerado">—</span>.</p>

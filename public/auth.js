@@ -125,6 +125,7 @@
       painelIniciado = true;
       // O painel só é montado depois do login, com a área já visível para os gráficos medirem a largura
       await carregarScript('app.js');
+      await carregarScript('noticias.js');
       await carregarScript('g20.js');
     }
   }

@@ -1,6 +1,6 @@
-# Monitor Econômico Brasil
+# Monitor Econômico G20
 
-Painel diário da economia brasileira: dólar e euro (PTAX), Selic e CDI, IPCA, desemprego, dívida bruta e expectativas do Boletim Focus.
+Painel diário da economia do Brasil e do G20: dólar e euro (PTAX), Selic e CDI, IPCA, desemprego, dívida bruta e expectativas do Boletim Focus.
 
 Os dados vêm ao vivo das APIs públicas do Banco Central do Brasil:
 
@@ -13,6 +13,15 @@ Abas G20 e Sociedade (19 países e União Europeia):
 - **BIS**, `WS_CBPOL`: taxa básica de juros de cada banco central
 - **Banco Mundial** (WDI), com dados de UNODC (homicídios), FAO (fome e insegurança alimentar), OIT (desemprego) e ONU (população, expectativa de vida), além de pobreza extrema e Gini
 - **IBGE**, SIDRA tabela 6579: população estimada do Brasil
+
+## Notícias em tempo real
+
+A aba Notícias junta manchetes de economia e de decisões políticas que afetam a economia, do Brasil e do G20.
+
+- `lib/noticias.js` lê os feeds RSS públicos de g1, Agência Brasil, InfoMoney, Folha, BBC News Brasil, DW Brasil, BBC Business, CNBC, The Guardian, Nikkei Asia, Economic Times, Al Jazeera e dos bancos centrais (Federal Reserve, BCE e Bank of England).
+- Cada notícia é classificada por país do G20, tema (juros, inflação, contas públicas, comércio exterior etc.) e impacto, por palavras-chave. Notícias sem assunto econômico ficam de fora.
+- `api/noticias.js` fica 2 minutos em cache na CDN; a página busca de novo a cada 2 minutos enquanto a aba está aberta.
+- O site mostra só título, resumo do próprio feed e link para a matéria original.
 
 ## Login e cadastro (Supabase)
 

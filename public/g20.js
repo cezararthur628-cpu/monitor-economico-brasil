@@ -271,15 +271,16 @@
     if (!$('aba-sociedade').hidden) ranking('ch-rank-soc', $('rank-soc').value, 'rank-soc-nota');
   }, 150); });
 
-  // ---------- Abas (pelo endereço: #brasil, #g20, #sociedade) ----------
-  const ABAS = ['brasil', 'g20', 'sociedade'];
+  // ---------- Abas (pelo endereço: #brasil, #g20, #sociedade, #noticias) ----------
+  const ABAS = ['brasil', 'g20', 'sociedade', 'noticias'];
   function mostrar(aba) {
     ABAS.forEach((a) => { $('aba-' + a).hidden = a !== aba; });
     document.querySelectorAll('.tabs a').forEach((a) => {
       if (a.dataset.aba === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    $('foot-g20').hidden = aba === 'brasil';
-    if (aba !== 'brasil') carregar().then(() => desenhar());
+    $('foot-g20').hidden = aba !== 'g20' && aba !== 'sociedade';
+    if (aba === 'g20' || aba === 'sociedade') carregar().then(() => desenhar());
+    dispatchEvent(new CustomEvent('aba', { detail: aba }));
     dispatchEvent(new Event('resize')); // redesenha os gráficos da aba que apareceu
   }
   function rota() {
