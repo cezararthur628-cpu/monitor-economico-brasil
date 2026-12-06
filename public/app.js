@@ -64,11 +64,23 @@
       .call((g) => g.selectAll('.tick line').remove())
       .call((g) => g.select('.domain').style('stroke', 'var(--axis)'));
     const cores = ['var(--c0)', 'var(--c1)'];
+    const defs = svg.append('defs');
+    const uid = 'g' + Math.random().toString(36).slice(2, 8);
     o.series.forEach((s, i) => {
-      const ln = d3.line().defined((r) => r[s.key] != null).x((r, j) => x(xs[j])).y((r) => y(r[s.key]));
-      svg.append('path').datum(rows).attr('d', ln).style('fill', 'none').style('stroke', cores[i]).style('stroke-width', 2).style('stroke-linejoin', 'round');
+      // Área em degradê sob a linha (mais forte na primeira série)
+      const gid = `${uid}-${i}`;
+      const g = defs.append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+      g.append('stop').attr('offset', '0%').style('stop-color', cores[i]).style('stop-opacity', i === 0 ? 0.35 : 0.16);
+      g.append('stop').attr('offset', '100%').style('stop-color', cores[i]).style('stop-opacity', 0);
+      const area = d3.area().defined((r) => r[s.key] != null).x((r, j) => x(xs[j])).y0(H - m.b).y1((r) => y(r[s.key])).curve(d3.curveMonotoneX);
+      svg.append('path').datum(rows).attr('d', area).style('fill', `url(#${gid})`);
+    });
+    o.series.forEach((s, i) => {
+      const ln = d3.line().defined((r) => r[s.key] != null).x((r, j) => x(xs[j])).y((r) => y(r[s.key])).curve(d3.curveMonotoneX);
+      svg.append('path').datum(rows).attr('d', ln).style('fill', 'none').style('stroke', cores[i]).style('stroke-width', 2.25).style('stroke-linejoin', 'round')
+        .style('filter', `drop-shadow(0 0 6px color-mix(in srgb, ${cores[i]} 45%, transparent))`);
       const li = rows.map((r) => r[s.key]).findLastIndex((v) => v != null);
-      if (li >= 0) svg.append('circle').attr('cx', x(xs[li])).attr('cy', y(rows[li][s.key])).attr('r', 3.5).style('fill', cores[i]);
+      if (li >= 0) svg.append('circle').attr('cx', x(xs[li])).attr('cy', y(rows[li][s.key])).attr('r', 4).style('fill', cores[i]).style('stroke', 'var(--panel)').style('stroke-width', 2);
     });
     const guia = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--axis)').style('opacity', 0);
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
@@ -208,7 +220,7 @@
   $('periodo').addEventListener('change', (e) => { periodo = +e.target.value; graficos(); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(graficos, 150); });
 
-  fetch('/api/dados')
+  window.apiFetch('/api/dados')
     .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.erro || 'Falha ao carregar'); return j; }))
     .then((j) => { DADOS = j; render(); })
     .catch((e) => {

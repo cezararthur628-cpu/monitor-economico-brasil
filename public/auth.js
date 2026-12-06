@@ -86,7 +86,7 @@
         if (error) throw error;
         if (!data.session) {
           trocar('entrar'); $('email').value = email;
-          aviso('Conta criada. Enviamos um link de confirmação para ' + email + '. Abra o e-mail e depois entre aqui.', 'ok');
+          aviso('Conta criada. Enviamos um link de confirmação para ' + email + '. Depois de confirmar, seu cadastro passa pela aprovação do administrador.', 'ok');
         }
       } else if (modo === 'recuperar') {
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
@@ -96,8 +96,9 @@
         const { error } = await sb.auth.updateUser({ password: senha });
         if (error) throw error;
         $('senha').value = '';
+        modo = 'entrar';
         const { data } = await sb.auth.getSession();
-        mostrarPainel(data.session);
+        entrar(data.session);
       }
     } catch (err) {
       aviso(traduz(err), 'erro');
@@ -114,13 +115,61 @@
     });
   }
 
+  // Pedidos às APIs do site levam o token do usuário logado
+  window.apiFetch = async (url) => {
+    const { data } = await sb.auth.getSession();
+    return fetch(url, { headers: { Authorization: 'Bearer ' + (data.session?.access_token || '') } });
+  };
+
+  const telas = { auth: tela, espera: $('espera'), app, admin: $('admin') };
+  const ver = (nome) => Object.entries(telas).forEach(([k, el]) => { el.hidden = k !== nome; });
+
+  let perfil = null;
+
+  async function lerPerfil(u) {
+    const { data, error } = await sb.from('perfis').select('nome,status,admin').eq('id', u.id).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  // Decide para onde a pessoa vai depois do login, conforme a situação do cadastro
+  async function entrar(sessao) {
+    let p;
+    try { p = await lerPerfil(sessao.user); }
+    catch { ver('auth'); aviso('Não foi possível conferir seu cadastro agora. Tente de novo.', 'erro'); return; }
+    perfil = p || { status: 'pendente', admin: false };
+    if (perfil.status !== 'aprovado') return mostrarEspera();
+    mostrarPainel(sessao);
+  }
+
+  function mostrarEspera() {
+    const recusado = perfil.status === 'recusado';
+    $('espera-titulo').textContent = recusado ? 'Acesso não liberado' : 'Cadastro em análise';
+    $('espera-texto').textContent = recusado
+      ? 'Seu cadastro não foi aprovado. Se acha que é um engano, entre em contato com o responsável pelo site.'
+      : 'Recebemos seu cadastro. Assim que ele for aprovado, você poderá acessar o painel com o mesmo e-mail e senha.';
+    $('espera-checar').hidden = recusado;
+    $('espera-msg').hidden = true;
+    ver('espera');
+  }
+
+  $('espera-checar').addEventListener('click', async () => {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return mostrarLogin();
+    await entrar(data.session);
+    if (perfil.status === 'pendente') {
+      const m = $('espera-msg');
+      m.textContent = 'Ainda não foi aprovado. Tente mais tarde.'; m.className = 'auth-msg'; m.hidden = false;
+    }
+  });
+  $('espera-sair').addEventListener('click', () => sb.auth.signOut());
+
   async function mostrarPainel(sessao) {
-    tela.hidden = true; app.hidden = false;
+    ver('app');
     const u = sessao.user;
-    $('usuario-nome').textContent = u.user_metadata?.nome || u.email;
-    sb.from('perfis').select('nome').eq('id', u.id).maybeSingle().then(({ data }) => {
-      if (data?.nome) $('usuario-nome').textContent = data.nome;
-    });
+    $('usuario-nome').textContent = perfil?.nome || u.user_metadata?.nome || u.email;
+    $('abrir-admin').hidden = !perfil?.admin;
+    if (perfil?.admin) contarPendentes();
     if (!painelIniciado) {
       painelIniciado = true;
       // O painel só é montado depois do login, com a área já visível para os gráficos medirem a largura
@@ -129,8 +178,67 @@
     }
   }
 
+  // ---------- Administração ----------
+  let filtro = 'pendente';
+  const fmtData = (s) => new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+  async function contarPendentes() {
+    const { count } = await sb.from('perfis').select('id', { count: 'exact', head: true }).eq('status', 'pendente');
+    const c = $('contador');
+    c.textContent = count || ''; c.hidden = !count;
+  }
+
+  async function listar() {
+    const lista = $('admin-lista'), erro = $('admin-erro');
+    erro.hidden = true;
+    const { data, error } = await sb.from('perfis').select('id,nome,email,status,criado_em,decidido_em')
+      .eq('status', filtro).eq('admin', false).order('criado_em', { ascending: false });
+    if (error) { erro.textContent = 'Não foi possível carregar os cadastros.'; erro.hidden = false; return; }
+    if (!data.length) {
+      const vazio = { pendente: 'Nenhum cadastro esperando aprovação.', aprovado: 'Nenhum usuário aprovado ainda.', recusado: 'Nenhum cadastro recusado.' };
+      const p = document.createElement('p'); p.className = 'note'; p.textContent = vazio[filtro];
+      lista.replaceChildren(p); return;
+    }
+    lista.replaceChildren(...data.map((u) => {
+      const item = document.createElement('div'); item.className = 'admin-item';
+      const quem = document.createElement('div'); quem.className = 'quem';
+      const b = document.createElement('b'); b.textContent = u.nome || '(sem nome)';
+      const selo = document.createElement('span'); selo.className = 'selo ' + u.status;
+      selo.textContent = { pendente: 'Pendente', aprovado: 'Aprovado', recusado: 'Recusado' }[u.status];
+      b.append(selo);
+      const info = document.createElement('span');
+      info.textContent = `${u.email} · cadastro em ${fmtData(u.criado_em)}` + (u.decidido_em ? ` · decidido em ${fmtData(u.decidido_em)}` : '');
+      quem.append(b, info);
+      const botoes = document.createElement('div'); botoes.className = 'botoes';
+      const acoes = u.status === 'pendente' ? [['aprovado', 'Aprovar', 'aprovar'], ['recusado', 'Recusar', 'recusar']]
+        : u.status === 'aprovado' ? [['recusado', 'Bloquear', 'recusar']] : [['aprovado', 'Aprovar', 'aprovar']];
+      acoes.forEach(([st, rotulo, cls]) => {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = cls; bt.textContent = rotulo;
+        bt.setAttribute('aria-label', `${rotulo} ${u.nome || u.email}`);
+        bt.addEventListener('click', async () => {
+          botoes.querySelectorAll('button').forEach((x) => (x.disabled = true));
+          const { error: e } = await sb.rpc('definir_status', { usuario: u.id, novo_status: st });
+          if (e) { erro.textContent = 'Não foi possível salvar: ' + e.message; erro.hidden = false; botoes.querySelectorAll('button').forEach((x) => (x.disabled = false)); return; }
+          listar(); contarPendentes();
+        });
+        botoes.append(bt);
+      });
+      item.append(quem, botoes);
+      return item;
+    }));
+  }
+
+  document.querySelectorAll('[data-filtro]').forEach((bt) => bt.addEventListener('click', () => {
+    filtro = bt.dataset.filtro;
+    document.querySelectorAll('[data-filtro]').forEach((x) => x.setAttribute('aria-pressed', String(x === bt)));
+    listar();
+  }));
+  $('abrir-admin').addEventListener('click', () => { ver('admin'); scrollTo(0, 0); listar(); });
+  $('admin-voltar').addEventListener('click', () => { ver('app'); contarPendentes(); dispatchEvent(new Event('resize')); });
+
   function mostrarLogin() {
-    app.hidden = true; tela.hidden = false;
+    ver('auth');
+    perfil = null;
     if (modo === 'nova') return;
     trocar('entrar');
   }
@@ -143,9 +251,10 @@
   sb.auth.onAuthStateChange((evento, sessao) => {
     // Supabase recomenda não chamar o cliente dentro do callback: adia para o próximo ciclo
     setTimeout(() => {
-      if (evento === 'PASSWORD_RECOVERY') { app.hidden = true; tela.hidden = false; trocar('nova'); return; }
+      if (evento === 'PASSWORD_RECOVERY') { ver('auth'); trocar('nova'); return; }
       if (modo === 'nova') return;
-      if (sessao) mostrarPainel(sessao); else mostrarLogin();
+      if (evento === 'TOKEN_REFRESHED' || evento === 'USER_UPDATED') return;
+      if (sessao) entrar(sessao); else mostrarLogin();
     }, 0);
   });
 })();

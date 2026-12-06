@@ -241,7 +241,7 @@
   let carregando = null;
   function carregar() {
     if (carregando) return carregando;
-    carregando = fetch('/api/g20')
+    carregando = window.apiFetch('/api/g20')
       .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.detalhe || j.erro); return j; }))
       .then((j) => {
         G = j;
