@@ -167,32 +167,6 @@
   .usuario span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw; }
   .usuario button { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
   @media (max-width: 600px) { .auth-card { padding: 18px; } }
-  /* Espera de aprovação e administração */
-  .espera-icone { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto; background: color-mix(in srgb, var(--warn) 15%, var(--panel)); color: var(--warn); font-size: 22px; }
-  .auth-card p.texto { margin: 0; font-size: 14px; color: var(--muted); }
-  .acoes { display: grid; gap: 8px; }
-  .btn.sec { background: var(--panel); color: var(--fg); border: 1px solid var(--line); }
-  .admin-lista { display: grid; gap: 10px; }
-  .admin-item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
-  .admin-item .quem { min-width: 0; }
-  .admin-item .quem b { display: block; font-weight: 600; overflow-wrap: anywhere; }
-  .admin-item .quem span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-  .admin-item .botoes { display: flex; gap: 8px; }
-  .admin-item .botoes button { font: inherit; font-size: 13px; font-weight: 500; border-radius: 8px; padding: 8px 14px; min-height: 38px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
-  .admin-item .botoes .aprovar { background: var(--c0); border-color: var(--c0); color: #fff; }
-  .admin-item .botoes .recusar { color: var(--bad); }
-  .selo { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
-  .selo.pendente { background: color-mix(in srgb, var(--warn) 15%, var(--panel)); color: var(--warn); }
-  .selo.aprovado { background: color-mix(in srgb, var(--ok) 15%, var(--panel)); color: var(--ok); }
-  .selo.recusado { background: color-mix(in srgb, var(--bad) 15%, var(--panel)); color: var(--bad); }
-  .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
-  .filtros button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 99px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
-  .filtros button[aria-pressed="true"] { color: var(--fg); border-color: var(--c0); background: color-mix(in srgb, var(--c0) 10%, var(--panel)); }
-  .contador { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 600; margin-left: 6px; }
-  @media (max-width: 600px) {
-    .admin-item { grid-template-columns: 1fr; }
-    .admin-item .botoes button { flex: 1; }
-  }
   /* ===== Visual escuro com menu lateral ===== */
   body { background: radial-gradient(1200px 600px at 85% -10%, rgb(45 212 191 / .07), transparent 60%), radial-gradient(900px 500px at 10% 110%, rgb(59 130 246 / .06), transparent 60%), var(--bg); background-attachment: fixed; }
   .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
@@ -236,7 +210,6 @@
   thead th { text-transform: uppercase; letter-spacing: .05em; font-size: 11px; }
   .tabela-g20 th:first-child, .tabela-g20 td:first-child { background: var(--panel); }
   .btn { color: #04131a; background: linear-gradient(135deg, var(--c0), #22b8a5); box-shadow: 0 8px 20px rgb(45 212 191 / .2); }
-  .admin-item .botoes .aprovar { color: #04131a; }
   .auth-card { background: linear-gradient(180deg, var(--panel2), var(--panel)); box-shadow: 0 20px 50px rgb(0 0 0 / .4); }
   .auth-marca .logo { margin: 0 auto 12px; width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }
   .campo input { background: var(--bg2); border-color: var(--line); }
@@ -303,39 +276,6 @@
     <p class="auth-rodape">Dados do Banco Central, IBGE, FMI, BIS e Banco Mundial.</p>
   </div>
 </section>
-<section class="auth" id="espera" hidden>
-  <div class="auth-box">
-    <div class="auth-marca">
-      <span class="logo" aria-hidden="true">ME</span>
-      <p class="eyebrow">Brasil e G20 · economia e sociedade</p>
-      <h1>Monitor Econômico Brasil</h1>
-    </div>
-    <div class="auth-card">
-      <div class="espera-icone" aria-hidden="true">⏳</div>
-      <h2 id="espera-titulo" style="justify-content:center">Cadastro em análise</h2>
-      <p class="texto" id="espera-texto">Recebemos seu cadastro. Assim que ele for aprovado, você poderá acessar o painel com o mesmo e-mail e senha.</p>
-      <p class="auth-msg" id="espera-msg" role="status" aria-live="polite" hidden></p>
-      <div class="acoes">
-        <button type="button" class="btn" id="espera-checar">Verificar de novo</button>
-        <button type="button" class="btn sec" id="espera-sair">Sair</button>
-      </div>
-    </div>
-  </div>
-</section>
-<main class="wrap" id="admin" hidden>
-  <header class="section">
-    <div class="usuario"><button type="button" id="admin-voltar">← Voltar ao painel</button></div>
-    <p class="eyebrow">Administração</p>
-    <h1>Aprovar usuários</h1>
-    <div class="filtros" role="group" aria-label="Filtrar por situação">
-      <button type="button" data-filtro="pendente" aria-pressed="true">Pendentes</button>
-      <button type="button" data-filtro="aprovado" aria-pressed="false">Aprovados</button>
-      <button type="button" data-filtro="recusado" aria-pressed="false">Recusados</button>
-    </div>
-  </header>
-  <p class="err" id="admin-erro" hidden></p>
-  <div class="admin-lista" id="admin-lista" aria-live="polite"></div>
-</main>
 <div class="shell loading" id="app" hidden>
 <aside class="lado">
   <div class="marca"><span class="logo" aria-hidden="true">ME</span><span>Monitor<small>Econômico Brasil</small></span></div>
@@ -346,7 +286,7 @@
     <a href="#sociedade" data-aba="sociedade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Sociedade</a>
   </nav>
   <div class="lado-pe">
-    <div class="usuario"><span id="usuario-nome"></span><button type="button" id="abrir-admin" hidden>Aprovar usuários<span class="contador" id="contador" hidden></span></button><button type="button" id="sair">Sair</button></div>
+    <div class="usuario"><span id="usuario-nome"></span><button type="button" id="sair">Sair</button></div>
   </div>
 </aside>
 <main class="wrap">

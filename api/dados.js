@@ -1,15 +1,12 @@
 import { carregarDados } from '../lib/bcb.js';
-import { exigirAprovado, emCache } from '../lib/acesso.js';
 
-// Função da Vercel: GET /api/dados (só para usuários aprovados)
-// Os dados ficam 30 min na memória da função para não consultar o Banco Central a cada visita.
-const dadosBCB = emCache(carregarDados, 30 * 60 * 1000);
-
+// Função da Vercel: GET /api/dados
+// O cache da CDN guarda a resposta por 30 min e serve a versão anterior
+// enquanto busca uma nova, para não consultar o Banco Central a cada visita.
 export default async function handler(req, res) {
-  if (!(await exigirAprovado(req, res))) return;
   try {
-    const dados = await dadosBCB();
-    res.setHeader('Cache-Control', 'private, max-age=300');
+    const dados = await carregarDados();
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     res.status(200).json(dados);
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');

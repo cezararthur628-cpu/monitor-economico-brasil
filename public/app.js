@@ -220,7 +220,7 @@
   $('periodo').addEventListener('change', (e) => { periodo = +e.target.value; graficos(); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(graficos, 150); });
 
-  window.apiFetch('/api/dados')
+  fetch('/api/dados')
     .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.erro || 'Falha ao carregar'); return j; }))
     .then((j) => { DADOS = j; render(); })
     .catch((e) => {
